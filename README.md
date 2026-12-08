@@ -17,7 +17,7 @@ Classifying breast tumours as **benign** or **malignant** from nine cell measure
 
 ### 1. The original SVM failure was a data problem, not a model problem
 
-![SVM fix](images/svm_fix.png)
+![SVM fix](svm_fix.png)
 
 The first version of this project replaced missing values with `-99999`, while every real score is between 1 and 10. An SVM's default kernel width (`gamma='scale'`) depends on the overall variance of the data. The placeholders inflated that variance from 8.4 to about 25.8 million, which made `gamma` roughly 3 million times too small. The kernel then saw every pair of tumours as equally similar, so the model fell back to predicting "benign" for everyone. **Filling the 16 gaps with the median, and changing nothing else, fixes it.**
 
@@ -34,19 +34,19 @@ Four models were tuned in scikit-learn pipelines (median imputation → scaling 
 
 All four score about 0.99 ROC-AUC. Logistic Regression ranks tumours best and is the easiest to explain, but at the default cut-off of 0.5 it misses 4 of 48 test cancers. That points to the cut-off, not the model.
 
-![Cut-off trade-off](images/cutoff_tradeoff.png)
+![Cut-off trade-off](cutoff_tradeoff.png)
 
 The cut-off was chosen **on training data only**, using out-of-fold predictions: the highest value that still catches ≥ 99% of malignant tumours. That turned out to be **0.09**.
 
 ### 3. On the untouched test set: 3 more cancers caught for 1 extra false alarm
 
-![Confusion matrices](images/confusion_matrices.png)
+![Confusion matrices](confusion_matrices.png)
 
 The one remaining miss scores like a typical benign tumour on most features, and **all four models** classify it as benign. Some cancers don't look abnormal on these nine measures, and no cut-off can fix that without flagging large numbers of benign cases.
 
 ### 4. The model is interpretable
 
-![Odds ratios](images/odds_ratios.png)
+![Odds ratios](odds_ratios.png)
 
 Each extra point of bare nuclei, mitoses or clump thickness multiplies the odds of malignancy by about 1.5. Mitoses has a large per-point effect but stays at 1 for 83% of tumours, so it matters for fewer patients. Cell size and shape uniformity look weak individually because they're highly correlated (r = 0.91) and share their effect.
 
@@ -74,32 +74,6 @@ Each extra point of bare nuclei, mitoses or clump thickness multiplies the odds 
 - **Some cancers look benign on these features**, as the missed case shows.
 - **Not clinically validated.** A real screening tool would need calibration checks, prospective validation and regulatory review.
 
-## Repository structure
-
-```
-├── breast_cancer_detection.ipynb    # full analysis, with outputs
-├── data/
-│   ├── breast-cancer-wisconsin.data   # 699 samples
-│   └── breast-cancer-wisconsin.names  # original documentation (incl. batch dates)
-├── images/                          # README charts
-├── scripts/
-│   └── make_figures.py              # regenerates the README charts
-├── requirements.txt
-└── README.md
-```
-
-## How to run
-
-```bash
-git clone https://github.com/<your-username>/breast-cancer-detection.git
-cd breast-cancer-detection
-pip install -r requirements.txt
-jupyter notebook breast_cancer_detection.ipynb   # run all cells (about 1–2 minutes)
-python scripts/make_figures.py                    # optional: rebuild README charts
-```
-
-All randomness is fixed (`random_state=42`; the reproduction of the original uses its `random_state=8`).
-
 ## Data
 
 [Breast Cancer Wisconsin (Original)](https://archive.ics.uci.edu/dataset/15/breast+cancer+wisconsin+original), UCI Machine Learning Repository. Collected by Dr. William H. Wolberg, University of Wisconsin Hospitals, Madison.
@@ -109,7 +83,3 @@ All randomness is fixed (`random_state=42`; the reproduction of the original use
 | `id` | Sample code number (not used as a feature) |
 | `clump_thickness` … `mitoses` | Nine cytology features, each scored 1 (most normal) to 10 (most abnormal): clump thickness, uniformity of cell size, uniformity of cell shape, marginal adhesion, single epithelial cell size, bare nuclei, bland chromatin, normal nucleoli, mitoses |
 | `class` | 2 = benign (458), 4 = malignant (241) |
-
-## Author
-
-Romaisa Nadeem
