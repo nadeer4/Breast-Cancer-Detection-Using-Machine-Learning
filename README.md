@@ -4,8 +4,6 @@ Classifying breast tumours as **benign** or **malignant** from nine cell measure
 
 **Tools:** Python · pandas · scikit-learn · matplotlib · seaborn
 
-> ⚠️ A learning project on a small historical dataset, not a medical device. It must not be used to diagnose anyone.
-
 ## Results at a glance
 
 | | Final model: Logistic Regression + screening cut-off |
